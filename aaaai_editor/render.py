@@ -320,7 +320,11 @@ def _render_pass(sb: dict, cuts, cap_events, t0: float, w: int, h: int, fps, wor
                            [(float(o["t"][0]), float(o["t"][1]), h * float(o.get("top", 0.34)),
                              h * (float(o.get("top", 0.34)) + float(o.get("height", 0.50))))
                             for o in sb.get("overlays") or []
-                            if o.get("type") == "frame" and (o.get("bg") == "paper" or str(o.get("bg", "")).startswith("#"))],
+                            if o.get("type") == "frame" and (o.get("bg") in ("paper", "rings_light")
+                                                             or str(o.get("bg", "")).startswith("#"))]
+                           + [(float(o["t"][0]), float(o["t"][1]), -1.0, -1.0)   # 浅色同心圆场景：整屏都是浅底
+                              for o in sb.get("overlays") or []
+                              if o.get("type") == "sticker" and o.get("kind") == "scene" and o.get("tone") == "light"],
                            sb["captions"].get("anim", "soft"), fps, cap=sb["captions"])
     zooms = sb.get("zooms") or []
     zoom_str = overlays.zoom_filter(zooms, w, h, fps) if zooms else None

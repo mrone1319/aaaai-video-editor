@@ -390,15 +390,22 @@ def build(sb: dict, work: str, W: int, H: int, fps: float, base_idx: int = 1,
         t0, t1 = float(ov["t"][0]), float(ov["t"][1])
         dur = max(0.1, t1 - t0)
         if typ == "sticker":   # 贴纸：矢量部分写进富文本 ASS；图片贴纸是会转动／翻面的图层
+            if ov.get("kind") in ("filmstrip", "screen"):   # 量素材尺寸要知道项目目录；胶片条没给影片就用原始素材
+                ov = dict(ov, _base=sb.get("_base", ""))
+                if ov.get("kind") == "filmstrip" and not ov.get("file"):
+                    ov["file"] = sb["source"]
             th = theme.theme(ov.get("style") or sb.get("style"), sb.get("_base"), sb.get("brand"))
-            rec = {"ov": ov, "t0": t0, "t1": t1, "under": bool(ov.get("under_captions")),
+            rec = {"ov": ov, "t0": t0, "t1": t1,   # 整屏的场景底／代码墙在字幕下面（标题字幕要压在上面）
+                   "under": bool(ov.get("under_captions", ov.get("kind") in ("scene", "code"))),
                    "behind": bool(ov.get("behind_subject")),   # 掉落字、大字放到人后面（人像去背）
                    "layers": [], "items": [], "cutout": None, "th": th, "engine": "ass",
                    "ass": sticker.build(ov, th, W, H, fps, n_stk)}
             n_stk += 1
             if ov.get("kind") in sticker.IMAGE_KINDS:
                 for ly in sticker.image_layers(ov, th, W, H, fps, sb.get("_base", ""), work):
-                    inputs.append(ly.get("input") or ["-loop", "1", "-t", "%.3f" % max(0.1, ly["t1"] - ly["t0"]), "-i",
+                    # 图片多留半秒：图片输入是 25 fps，最后一张会比 t1 早一帧结束，整屏场景底就会在结尾露出原画面
+                    inputs.append(ly.get("input") or ["-loop", "1", "-framerate", "%g" % fps, "-t",
+                                                     "%.3f" % (max(0.1, ly["t1"] - ly["t0"]) + 0.5), "-i",
                                                      os.path.relpath(ly["png"], work)])
                     rec["layers"].append({"idx": idx, "x": ly["x"], "y": ly["y"], "t0": ly["t0"], "t1": ly["t1"],
                                           "scale": None, "di": ly["di"], "do": ly["do"],
@@ -442,9 +449,16 @@ def build(sb: dict, work: str, W: int, H: int, fps: float, base_idx: int = 1,
             rec = {"ov": ov, "t0": t0, "t1": t1, "under": bool(ov.get("under_captions", True)), "behind": False,
                    "layers": [], "items": [], "cutout": None, "th": th,
                    "engine": th.get("text_engine", "drawtext")}
-            paper = ov.get("bg") == "paper" or str(ov.get("bg", "")).startswith("#")
-            star = th.get("bleed_bg") == "starfield" and not paper
-            if star:
+            rings = ov.get("bg") in ("rings", "rings_light")   # 同心圆底（mgscene.py）
+            paper = ov.get("bg") in ("paper", "rings_light") or str(ov.get("bg", "")).startswith("#")
+            star = th.get("bleed_bg") == "starfield" and not paper and not rings
+            if rings:
+                from . import mgscene
+                light = ov["bg"] == "rings_light"
+                png = mgscene.rings_png(W, H, mgscene.tone_color(th, "light" if light else "dark"), light, work)
+                _m = 0
+                inputs.append(["-loop", "1", "-t", "%.3f" % dur, "-i", os.path.relpath(png, work)])
+            elif star:
                 inputs.append(["-stream_loop", "-1", "-t", "%.3f" % dur, "-i",
                                fx.starfield(W, H, fps, th.get("accent", "#E60012"), th.get("accent2", "#FF6A1A"))])
             else:
@@ -496,7 +510,7 @@ def build(sb: dict, work: str, W: int, H: int, fps: float, base_idx: int = 1,
                     rec["post_layers"] = [{"idx": idx, "x": "-%d" % sm, "y": "-%d" % sm, "t0": t0, "t1": t1,
                                            "scale": None, "di": DEF_DI, "do": DEF_DO, "fade": True}]
                     idx += 1
-            fr["blur_bg"] = not paper
+            fr["blur_bg"] = not paper and not rings
             fr["bg_layers"] = [bg_layer] if star else []   # 星空盖在模糊画面之上（半透明）
             prepared.append(rec)
             continue

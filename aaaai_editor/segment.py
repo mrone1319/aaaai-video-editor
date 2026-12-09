@@ -103,7 +103,7 @@ def window(sb: dict, s: float, e: float) -> dict:
                 if isinstance(n.get(k), (int, float)):
                     n[k] = round(float(n[k]) - s, 3)
             for lk in ("items", "steps"):
-                if isinstance(n.get(lk), list):
+                if isinstance(n.get(lk), list) and n.get("type") != "sticker":   # 贴纸里的 at 是相对卡片开始，不用换
                     n[lk] = [dict(x, at=round(float(x["at"]) - s, 3))
                              if isinstance(x, dict) and isinstance(x.get("at"), (int, float)) else x
                              for x in n[lk]]

@@ -162,6 +162,29 @@ PYM
 cp "$R/work/transcript.json" "$S/m/work/"; cp "$R/work/transcript.json" "$S/w/work/"
 t mgcards     "$A" preview "$S/m/storyboard.json"
 t word-caps   "$A" preview "$S/w/storyboard.json"
+# 讲解场景：同心圆底＋输入框／进度卡／胶片条／录屏浮窗／代码墙／乱线／线框／轨道条／仓库卡／结尾清单＋两段式标题字幕
+python3 - "$R" "$S" <<'PYE'
+import json, os, shutil, sys
+R, S = sys.argv[1:]
+os.makedirs(S + "/e/work", exist_ok=True); os.makedirs(S + "/e/assets", exist_ok=True)
+shutil.copy(S + "/c/assets/shot.png", S + "/e/assets/shot.png")
+s = json.load(open(R + "/storyboard.json")); s["source"] = R + "/source.mp4"; s.pop("music", None); s.pop("recipes", None)
+s["style"] = "sticker"; s["captions"] = {"mode": "headline", "highlight": ["字幕"]}
+sc = lambda a, b, tone="dark": {"type": "sticker", "kind": "scene", "t": [a, b], "tone": tone}
+k = lambda kind, a, b, **kw: dict({"type": "sticker", "kind": kind, "t": [a, b]}, **kw)
+s["overlays"] = [k("code", 0.2, 1.4), sc(1.4, 2.8), k("scribble", 1.4, 2.8, untangle_at=0.6),
+                 sc(2.8, 4.2, "light"), k("wireframe", 2.8, 4.2, file="assets/shot.png", shot_at=0.9, fill="navy"),
+                 sc(4.2, 5.6), k("prompt", 4.2, 5.6, text="剪这支片", working="正在剪", stop_at=1.0, chip="Pro"),
+                 k("progress", 5.6, 7.0, slash_at=0.9), k("filmstrip", 7.0, 8.4),
+                 k("screen", 8.4, 9.8, file=R + "/source.mp4", zoom=[{"at": 0.3, "to": 1.8, "xy": [0.4, 0.4]}],
+                   cursor=[[0.2, 0.8, 0.8], [0.7, 0.4, 0.4]], clicks=[0.8]),
+                 k("tracks", 9.8, 11.2, speed_at=0.6), k("repo", 11.2, 12.6, name="demo", public_at=0.5),
+                 k("droplist", 12.6, 14.0, title="LINK", items=[{"text": "教程", "icon": "pencil"}, "链接"]),
+                 {"type": "frame", "t": [14.0, 15.4], "bg": "rings", "popout": False}]
+json.dump(s, open(S + "/e/storyboard.json", "w"), ensure_ascii=False)
+PYE
+cp "$R/work/transcript.json" "$S/e/work/"
+t explainer   "$A" preview "$S/e/storyboard.json"
 echo "== Studio 地基"
 t store-tests python3 "$ROOT/scripts/test_store.py"
 t patch-show  "$A" patch "$SB"

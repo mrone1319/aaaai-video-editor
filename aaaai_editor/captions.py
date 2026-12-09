@@ -654,12 +654,17 @@ def write_ass(events, path: str, w: int, h: int, font: str, style: str = "clean"
         mvs = faces_mod.margins([(e[0] + t_off, e[1] + t_off, e[2], e[3] if len(e) > 3 else None) for e in events],
                                 faces, h, st, st["margin_v"])
     lines = []
-    if st.get("sticker"):   # 贴纸打字框：矢量框＋逐字打出，整句画在 sticker.py
+    if cap.get("mode") == "word":   # 单字大字幕：一次一个词、大字、快节奏（写了就优先，贴纸风格也一样）
+        lines = word_lines(events, st, w, h, highlight, mvs, font, cap)
+        events = []
+    elif cap.get("mode") == "headline":   # 两段式标题字幕：小斜体铺垫＋大粗体重点，放画面上方
+        from . import headline
+        lines = headline.lines(events, st, w, h, highlight, font, cap, st.get("hl") or hl_color, fps,
+                               [(a, b) for a, b, _t, _b in (onlight or [])])
+        events = []
+    elif st.get("sticker"):   # 贴纸打字框：矢量框＋逐字打出，整句画在 sticker.py
         from . import sticker
         lines = sticker.caption_lines(events, st, w, h, highlight, mvs, fps)
-        events = []
-    elif cap.get("mode") == "word":   # 单字大字幕：一次一个词、大字、快节奏
-        lines = word_lines(events, st, w, h, highlight, mvs, font, cap)
         events = []
     hl_box = cap.get("hl_style") == "box" and not st.get("sticker")
     cap_h = h * st["size"] * 1.35

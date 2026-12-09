@@ -91,6 +91,35 @@
 - 漏斗：不写 `fills` 时，贴纸风格粉／黄／奶油／海军蓝轮流，其他风格是强调色往深色渐变。每层出现「啵」。
 - 两种都跟着风格走（描边、阴影、字体、颜色），和其他贴纸一样。
 
+### 讲解场景（教学 Reels 手法）
+
+「口播 → 整屏动画讲解 → 口播」交替的教学片：先铺一张**同心圆场景底**，上面再放下面这些卡片。
+都跟着风格配色；场景底和代码墙会放在字幕下面（标题字幕压在上面），其他卡片在字幕之上。
+
+| kind | 是什么 | 主要栏位 |
+|---|---|---|
+| `scene` | 整屏同心圆底（像水波），盖住画面 | `tone`（`dark`／`light`）、`color`、`center` |
+| `prompt` | AI 输入框：逐字打指令 → 送出；可接「正在进行…」＋停止键，光标滑过来按停止 | `text`、`working`、`stop_at`、`stopped`、`send_at`、`chip` |
+| `progress` | 进度卡：转圈＋「生成中」＋进度条＋百分比跳；可被一刀斜劈开 | `from`、`to`、`label`、`slash_at` |
+| `filmstrip` | 时间轴胶片条：缩图往左卷、播放头上时间码跳、下面一条音波 | `file`（不写＝原始素材）、`from`／`to`、`count`、`tc`、`label`、`head` |
+| `screen` | 录屏浮窗：带三个小圆点的圆角窗，可按时间推近、假光标移动点击 | `file`、`start`、`width`、`zoom`、`cursor`、`clicks`、`bar` |
+| `code` | 代码墙：满屏代码往上卷，前面终端小窗逐行打出 | `lines`、`term`、`dim`、`speed`、`xy`（终端位置） |
+| `scribble` | 乱线变直线：一团乱线画出来再被拉直（从复杂到简单） | `untangle_at`、`fill`、`width`、`stroke` |
+| `wireframe` | 线框组装：一笔笔画出编辑器框架、时间轴彩条弹进来；给截图就换成真截图 | `file`、`shot_at`、`fill`、`width`、`aspect` |
+| `tracks` | 轨道条：画面／字幕／特效／音乐斜着滑进来，播放头走，>>>> 加速箭头 | `items`、`speed_at` |
+| `repo` | 仓库卡：名称＋说明＋Private→Public＋授权，锁头打开、长出分支线 | `name`、`desc`、`license`、`public_at` |
+| `droplist` | 结尾清单：大标题下一条竖线，胶囊一颗颗沿线掉下来 | `kicker`、`title`、`items`（`text`、`icon`、`fill`）、`footer` |
+
+```jsonc
+{"type": "sticker", "kind": "scene", "t": [13.0, 17.0], "tone": "light"},
+{"type": "sticker", "kind": "prompt", "t": [13.0, 17.0], "text": "用我的风格剪这支片", "working": "正在剪你的片",
+ "stop_at": 3.2, "xy": [0.5, 0.5]}
+```
+
+- 浅色场景（`tone: light`）上的线条请写 `"fill": "navy"`（白线在浅底上看不清）；标题字幕会自动换成深色字。
+- 卡片接管也能用同心圆底：`{"type": "frame", ..., "bg": "rings"}`（或 `rings_light`）。
+- 节奏参考：一段讲解 2–4 秒，整片口播和讲解交替；全片同一个场景底色，最多深浅两种。
+
 关键词触发（讲到哪个词就出现哪张贴纸）、章节目录、整屏特效（手机框、前后对比、滑下一支、底片感）见 [REELS.md](REELS.md)。
 
 ## 斜色带转场

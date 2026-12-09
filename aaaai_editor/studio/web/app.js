@@ -1193,6 +1193,8 @@ function renderSettings() {
   el.innerHTML = '<fieldset><legend>字幕</legend>' +
     sfield("captions.enabled", "显示字幕", "jsel", [["", "显示"], ["false", "不显示"]]) +
     sfield("captions.style", "字幕样式", "select", capOpts) +
+    sfield("captions.mode", "字幕形式", "select", [["", "一般（整句在下方）"], ["headline", "两段式标题（放上方）"], ["word", "单字大字幕"]]) +
+    sfield("captions.hl_style", "关键词", "select", [["", "换颜色"], ["box", "垫色块"]]) +
     '<div class="row2">' + sfield("captions.margin_v", "离底部（0.1–0.5）", "num") + sfield("captions.size_scale", "字号倍率", "num") + "</div>" +
     '<p class="hint" style="margin:-4px 0 0">离底部默认 0.30（画面约 70% 处）；字号倍率默认 1。</p>' +
     sfield("captions.anim", "出字动效", "select", [["", "轻轻淡入（默认）"], ["none", "无"]]) +

@@ -30,9 +30,10 @@ from . import env, richtext
 INK = "#0A0A0B"
 PALETTE = {"pink": "#FF4F9A", "yellow": "#FEDA62", "cream": "#FFFCF5", "navy": "#1D1B49",
            "ink": INK, "white": "#FFFFFF"}
-KINDS = ("box", "tag", "slam", "icon", "badge", "checklist", "cta", "drop", "comment", "chat", "funnel", "wipe",
-         "polaroid", "fan", "flip", "grid")
-IMAGE_KINDS = ("polaroid", "fan", "flip", "grid")
+KINDS = ("box", "tag", "slam", "icon", "badge", "checklist", "cta", "drop", "comment", "chat", "funnel", "prompt",
+         "progress", "tracks", "repo", "droplist", "code", "scribble", "wireframe", "wipe", "polaroid", "fan", "flip",
+         "grid", "scene", "filmstrip", "screen")
+IMAGE_KINDS = ("polaroid", "fan", "flip", "grid", "scene", "filmstrip", "screen", "wireframe")
 FONT_FALLBACK = "PingFang SC"
 
 
@@ -463,7 +464,7 @@ def ease_io(p: float) -> float:
 
 
 ENTRY_DUR = {"pop": 0.32, "slam": 0.34, "rise": 0.34, "drop": 0.42, "slide": 0.42, "ghost": 0.46,
-             "fade": 0.18, "fall": 0.55, "none": 0.0}
+             "fade": 0.18, "fall": 0.55, "blurin": 0.26, "none": 0.0}
 
 
 def bounce_out(p: float) -> float:
@@ -515,6 +516,9 @@ def entry(anim: str, u: float, W: int, H: int) -> dict:
             st.update(s=1.0 + 0.08 * math.sin(math.pi * _cl(q * 1.4)) * (1 - q), ghost=_cl(q / 0.35))
     elif anim == "fade":
         st.update(a=p)
+    elif anim == "blurin":   # 标题字逐字出现：从模糊、略大、稍低的位置清楚地落定
+        q = ease_out(p)
+        st.update(a=_cl(u / 0.12), blur=9.0 * (1 - q), s=1.12 - 0.12 * q, dy=H * 0.010 * (1 - q))
     return st
 
 
@@ -641,7 +645,7 @@ def _state_tags(g: Group, el: El, anim: str, t: float, ts: float, W: int, H: int
     px, py = g.cx + px + e["dx"], g.cy + py + e["dy"]
     sc = s * extra_s
     ang = rot0 + e["rot"] + g.rot
-    tags = ["\\an5\\pos(%.1f,%.1f)" % (px, py)]
+    tags = ["\\an%d\\pos(%.1f,%.1f)" % (int(p.get("an", 5)), px, py)]   # an：文字对齐（代码墙靠左上）
     if abs(ang) > 0.01:
         tags.append("\\org(%.1f,%.1f)\\frz%.2f" % (px, py, -ang))
     if abs(sc - 1.0) > 0.001:
@@ -681,6 +685,17 @@ def _state_tags(g: Group, el: El, anim: str, t: float, ts: float, W: int, H: int
     # 文字
     if blur > 0.05:
         tags.append("\\blur%.1f" % blur)
+    if p.get("halo"):   # 直接压在画面上的大字：柔和的深色光晕（入场模糊期间不加，字本身才会糊开）
+        hb = float(p["halo"]) * sc
+        if blur > 0.6:
+            tags.append("\\bord0\\shad0")
+        else:
+            tags.append("\\bord%.2f\\3c&H000000&\\3a%s\\shad0\\blur%.1f" % (hb, _aa(1 - (1 - tr) * 0.55), hb * 0.9))
+        tags.append("\\fn%s\\fs%.1f\\b%d\\c%s\\alpha%s" % (p["fam"], fs_tag(p["em"], p["fam"], p.get("bold", True)),
+                                                         1 if p.get("bold", True) else 0, _ac(p["color"]), _aa(tr)))
+        if p.get("italic"):
+            tags.append("\\i1")
+        return "{" + "".join(tags) + "}" + p["body"].replace("{A}", _aa(tr))
     tbw = float(p.get("bord", 0.0)) * sc
     if sk and tbw > 0:   # 直接压在画面上的字（掉落字）：风格外观下描边细一点、半透明
         tbw *= 0.45
@@ -875,6 +890,14 @@ def _build(ov: dict, th: dict, W: int, H: int, fps: float, order: int = 0) -> Li
     kind = ov.get("kind", "box")
     if kind == "grid":   # 影片网格：画面是图层，外框与进度条是矢量
         return _grid_decor(ov, th, W, H, fps, order)
+    if kind == "wireframe":   # 线框是矢量；给了截图才有图层（盖在线框上）
+        from . import mgtech
+        return render(mgtech.build(kind, ov, th, W, H, _u(W, H), family(th.get("sticker_font") or th.get("body_font")
+                                                                         or FONT_FALLBACK), 0, 0, 100 + order * 100,
+                                   float(ov.get("scale", 1.0))), fps, W, H)
+    if kind in ("filmstrip", "screen"):   # 画面是图层，外框、播放头、光标是矢量
+        from . import mglayers
+        return mglayers.decor(ov, th, W, H, fps, order)
     if kind in IMAGE_KINDS:
         return []
     t0, t1 = float(ov["t"][0]), float(ov["t"][1])
@@ -959,6 +982,9 @@ def _build(ov: dict, th: dict, W: int, H: int, fps: float, order: int = 0) -> Li
         return render(_drop(ov, th, W, H, U, fam, cx, cy, layer, sc), fps, W, H)
     if kind == "comment":
         return render(_comment(ov, th, W, H, U, fam, cx, cy, layer, sc), fps, W, H)
+    if kind in ("prompt", "progress", "tracks", "repo", "droplist", "code", "scribble", "wireframe"):
+        from . import mgtech   # 讲工具／科技的动画卡片（mgtech.py）
+        return render(mgtech.build(kind, ov, th, W, H, U, fam, cx, cy, layer, sc), fps, W, H)
     if kind in ("chat", "funnel"):   # 招牌动态图卡：私信对话重演、漏斗图（mgcards.py）
         from . import mgcards
         fn = mgcards._chat if kind == "chat" else mgcards._funnel
@@ -1299,6 +1325,17 @@ def sfx_events(ov: dict) -> List[Tuple[float, str, float]]:
     if kind in ("chat", "funnel") and not isinstance(s, str):
         from . import mgcards
         out = mgcards.sfx(ov) or out
+    if kind in ("prompt", "progress", "tracks", "repo", "droplist", "code", "scribble", "wireframe") \
+            and not isinstance(s, str):
+        from . import mgtech
+        got = mgtech.sfx(ov)
+        out = got if got is not None else out
+    if kind == "scene" and not isinstance(s, str):
+        out = []   # 场景底本身不出声（上面的卡片各自有音效）
+    if kind == "filmstrip" and not isinstance(s, str):
+        out = [(0.0, "whoosh", -5.0)]
+    if kind == "screen" and not isinstance(s, str):
+        out = [(0.0, "pop", -4.0)] + [(float(c), "click", -2.0) for c in ov.get("clicks") or []]
     if kind == "grid" and not isinstance(s, str):
         out = [(float(ov.get("stagger", 0.12)) * i, "pop", -4.0) for i in range(min(6, len(ov.get("files") or [])))]
     return out
@@ -1372,6 +1409,15 @@ def image_layers(ov: dict, th: dict, W: int, H: int, fps: float, base: str, work
     kind = ov["kind"]
     if kind == "grid":
         return _grid_layers(ov, W, H, base)
+    if kind == "scene":   # 同心圆整屏底（mgscene.py）
+        from . import mgscene
+        return [mgscene.scene_layer(ov, th, W, H, work)]
+    if kind == "wireframe":
+        from . import mgtech
+        return mgtech.wire_layers(ov, th, W, H, base)
+    if kind in ("filmstrip", "screen"):   # 胶片条、录屏浮窗（mglayers.py）
+        from . import mglayers
+        return mglayers.layers(ov, th, W, H, fps, base, work)
     t0, t1 = float(ov["t"][0]), float(ov["t"][1])
     U = _u(W, H)
     sc = float(ov.get("scale", 1.0))

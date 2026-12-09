@@ -2,7 +2,7 @@
 name: aaaai-editor
 description: "aaaai-editor 影片总监套件：口播／访谈／活动素材的 AI 剪辑（转录、剪停顿、中英双语字幕与关键词高亮、卡片／数据跳数／编号清单／章节断章／人物穿插／卡片接管、配乐闪避、响度 -14 LUFS、封面），并负责其他格式的派工与统一收尾——品牌动画片交给 motion-graphic-video-editor、讲解片／网站转影片／产品发布／音乐影片／幻灯片交给 HeyGen HyperFrames，做完都回到 aaaai-editor 做字幕、响度、封面与逐帧验收，最后可交给 social-content-pipeline 打包发布。唤醒词：'/aaaai-editor'、'aaaai-editor 剪片'、'用 aaaai-editor 剪'；用户丢来视频文件要求剪辑、加字幕、做成片，或要做任何短视频时也适用。"
 metadata:
-  version: "1.17.0"
+  version: "1.18.0"
 ---
 
 # aaaai-editor 影片总监
@@ -132,8 +132,14 @@ P=$("$A" new <主题英文短名>)
   - 贴纸自带音效（啵、喀、滴答），不要再另外加同一时间的 sfx；节奏快：autocut 用默认停顿门槛即可。
 - **招牌动态图卡**（任何风格都能用，sticker 的 kind）：讲到「有人私信问我…」「粉丝留言说…」用 `chat`（私信对话重演，
   `messages` 照原话写、关键回答用 `==底条==`，一张 4–7 秒、3–5 句）；讲到转化、流量层层减少用 `funnel`（3–5 层，`rate` 写转化率）。
+- **教学／讲工具的 Reels**（「口播 → 整屏动画讲解 → 口播」交替，细节见 docs/STICKER.md 的「讲解场景」）：
+  讲到产品、流程、原理的那几句换成整屏讲解：先放 `scene`（同心圆底，一段 2–4 秒），上面放一张对应的卡片——
+  下指令用 `prompt`、等待用 `progress`（不用等就 `slash_at`）、素材用 `filmstrip`、软件操作用 `screen`（要用户给录屏）、
+  太复杂用 `code`、化繁为简用 `scribble`、介绍界面用 `wireframe`、工作流用 `tracks`、开源用 `repo`、结尾领取用 `droplist`。
+  这类片字幕建议用 `"captions": {"mode": "headline"}`（标题字幕压在场景上）。全片场景底色统一。
 - **字幕加强**（用户要「关键词更醒目」「快节奏大字」时才开，先问）：`"captions": {"hl_style": "box"}` 关键词垫色块；
-  `"captions": {"mode": "word"}` 单字大字幕（一次一个词，适合黑红编辑风、节奏快的短片；字幕轨照常修，断点可用空格指定）。
+  `"captions": {"mode": "word"}` 单字大字幕（一次一个词，适合黑红编辑风、节奏快的短片；字幕轨照常修，断点可用空格指定）；
+  `"captions": {"mode": "headline"}` 两段式标题字幕（铺垫小字＋重点大字放画面上方，字幕轨里用 `|` 指定拆法）。
 - **同一支片只用一个风格**：贴纸、整屏特效、章节目录都跟着风格配色和描边阴影（sticker 风格才是粗黑描边＋硬投影）；
   用户想要贴纸那种粗描边外观，就把整支片的风格换成 `sticker`，不要在别的风格里硬加。
 - **清单型 Reels**（「5 个工具」「N 种技巧」，细节见 docs/REELS.md）：
