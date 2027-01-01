@@ -16,7 +16,7 @@ aaaai-editor 由 MR ONE 与 Claude（Anthropic）于 2026 年 9 月**从零编�
 | FFmpeg（Homebrew `ffmpeg-full`，含 libx264、libass、FreeType） | 剪辑、合成、编码、字幕、响度 | LGPL 2.1+ / GPL |
 | whisper.cpp（Homebrew `whisper-cpp`） | 语音转文字 | MIT |
 | Whisper 模型权重 ggml-medium（Hugging Face ggerganov/whisper.cpp） | 语音识别 | MIT（OpenAI） |
-| HeyGen HyperFrames（Claude Code 插件 `core-skills@hyperframes`） | 讲解片、网站转影片、产品发布、音乐影片、幻灯片等格式 | Apache-2.0 |
+| HeyGen HyperFrames（Claude Code 插件 `hyperframes@hyperframes`） | 讲解片、网站转影片、产品发布、音乐影片、幻灯片等格式 | Apache-2.0 |
 | Node.js（Homebrew） | HyperFrames 执行环境 | MIT |
 | Playwright + Chromium | 动画场景渲染（motion-graphic-video-editor） | Apache-2.0 / BSD |
 | Orbitron、IBM Plex Mono（Google Fonts） | OTG 风格标题、数字 | SIL Open Font License 1.1 |

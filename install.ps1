@@ -59,10 +59,25 @@ function Install-HyperFrames {
   }
   Ok "Claude Code：$cl"
   & $cl plugin marketplace add https://github.com/heygen-com/hyperframes.git *> $null
-  if ((& $cl plugin list 2>$null | Out-String) -match "core-skills") { Ok "HyperFrames 已安装"; return }
-  & $cl plugin install core-skills@hyperframes *> $null
-  if ($LASTEXITCODE -eq 0 -and ((& $cl plugin list 2>$null | Out-String) -match "core-skills")) { Ok "core-skills@hyperframes" }
-  else { Warn "HyperFrames 没装上"; Todo "HyperFrames：在 Claude Code 里执行 claude plugin install core-skills@hyperframes（或双击 Install-HyperFrames.cmd 再试）" }
+  $pl = (& $cl plugin list 2>$null | Out-String)
+  if ($pl -match "hyperframes@hyperframes") { Ok "HyperFrames 已安装" }
+  else {
+    & $cl plugin marketplace update hyperframes *> $null   # 以前加过市集的电脑，清单要先更新才找得到新插件名
+    & $cl plugin install "hyperframes@hyperframes" *> $null
+    $pl = (& $cl plugin list 2>$null | Out-String)
+    if ($pl -match "hyperframes@hyperframes") { Ok "hyperframes@hyperframes" }
+    else {
+      if ($pl -match "core-skills@hyperframes") { Warn "HyperFrames 新版没装上，先沿用旧版 core-skills" } else { Warn "HyperFrames 没装上" }
+      Todo "HyperFrames：在 Claude Code 里执行 claude plugin install hyperframes@hyperframes（或双击 Install-HyperFrames.cmd 再试）"
+      return
+    }
+  }
+  # 官方把 core-skills 换成 hyperframes：新版确定装好了才移除旧版，免得两份同名 skill 打架
+  if ($pl -match "core-skills@hyperframes") {
+    & $cl plugin uninstall "core-skills@hyperframes" *> $null
+    if ($LASTEXITCODE -eq 0) { Ok "旧版 core-skills 已移除" }
+    else { Warn "旧版 core-skills 没移掉"; Todo "HyperFrames：执行 claude plugin uninstall core-skills@hyperframes" }
+  }
 }
 if ($OnlyHyperframes) {
   Step "补装 HeyGen HyperFrames"

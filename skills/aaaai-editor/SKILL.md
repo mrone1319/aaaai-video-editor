@@ -2,7 +2,7 @@
 name: aaaai-editor
 description: "aaaai-editor 影片总监套件：口播／访谈／活动素材的 AI 剪辑（转录、剪停顿、中英双语字幕与关键词高亮、卡片／数据跳数／编号清单／章节断章／人物穿插／卡片接管、配乐闪避、响度 -14 LUFS、封面），并负责其他格式的派工与统一收尾——品牌动画片交给 motion-graphic-video-editor、讲解片／网站转影片／产品发布／音乐影片／幻灯片交给 HeyGen HyperFrames，做完都回到 aaaai-editor 做字幕、响度、封面与逐帧验收，最后可交给 social-content-pipeline 打包发布。唤醒词：'/aaaai-editor'、'aaaai-editor 剪片'、'用 aaaai-editor 剪'；用户丢来视频文件要求剪辑、加字幕、做成片，或要做任何短视频时也适用。"
 metadata:
-  version: "1.18.0"
+  version: "1.18.1"
 ---
 
 # aaaai-editor 影片总监
@@ -60,11 +60,11 @@ A="$HOME/.aaaai-editor/bin/aaaai-editor"; APP="$HOME/.aaaai-editor/app"; P="<项
 |---|---|
 | 有真人口播／访谈／活动素材要剪 | **本手册的口播流程**（下方） |
 | 品牌片、动效、数据动画、产品发布动画、倒计时、Logo 片头 | 调用 skill **motion-graphic-video-editor**（有参考片先拆解、先定构思）。它输出透明图层 → 用 `clip` 卡片叠进口播；或输出整支成片 → `aaaai-editor adopt` 收尾 |
-| 没有真人的讲解片、网站转影片、产品发布片、音乐影片、幻灯片、PR 变影片、嵌入式字幕、从 Remotion 迁移 | 调用 **`/hyperframes`**（HeyGen HyperFrames 路由器，会按需安装对应工作流）。做完的成片 → `aaaai-editor adopt` 收尾 |
+| 没有真人的讲解片、网站转影片、产品发布片、音乐影片、幻灯片、PR 变影片、从 Remotion 迁移、把一支影片还原成可编辑项目、套用成熟影片风格 | 调用 **`/hyperframes`**（HeyGen HyperFrames 总入口，全名 `/hyperframes:hyperframes`；各工作流已随插件装好，按它的对照表走）。做完的成片 → `aaaai-editor adopt` 收尾 |
 | 已经有成片，只要字幕／响度／封面 | `aaaai-editor adopt`，直接进第 3 步 |
 | 发布文案、出图、打包发布 | skill **social-content-pipeline**（唤醒词开头，见第 8 步） |
 
-HyperFrames 没装：`claude plugin marketplace add https://github.com/heygen-com/hyperframes.git && claude plugin install core-skills@hyperframes`
+HyperFrames 没装：`claude plugin marketplace add https://github.com/heygen-com/hyperframes.git && claude plugin install hyperframes@hyperframes`（`core-skills` 是官方的旧版，重跑安装器会自动换成新版）
 （需要 Node.js；安装器会装好）。拿不准选哪条路就问用户，一句话说明各自会做出什么。
 
 ## 开工前的固定三问（口播与收尾都要问，不要自己假设）
@@ -87,9 +87,9 @@ HyperFrames 没装：`claude plugin marketplace add https://github.com/heygen-co
 
 **② 配乐**：`"$A" bgm` 看常备配乐（7 首原创、零版权），挑最贴的 1–2 首放选项（写 BPM 与感觉）；
 其余选项：用你提供的音乐文件／**HeyGen 音乐库**（一万首以上）／不加配乐。
-用户选 HeyGen 音乐库：调用 skill `hyperframes:media-use` 的 `resolve bgm`（按用户描述找，先给 2–3 首试听），
+用户选 HeyGen 音乐库：调用 skill `hyperframes:media-use` 的 `resolve --type bgm`（加 `--provider heygen`，没登录时才不会改用本机生成；按用户描述找，先给 2–3 首试听），
 下载到 `$P/assets/` 后写进 `"music": {"file": "assets/<曲名>.mp3", "db": -18, "duck": true}`。第一次要用户本人在终端
-`heygen auth login --oauth` 登录（免费额度，你不能替他登录）；并提醒他：商用前在 HeyGen 确认该曲授权。
+`npx hyperframes auth login` 登录（免费账号可用，你不能替他登录；先用 `auth status` 看登录了没）；并提醒他：商用前在 HeyGen 确认该曲授权。
 
 **③ 字幕**（按影片语言给选项）：中文片 → 中文 ／ 中英双语（英文由你翻译）／ 不要；
 英文或其他语言的片 → 原语言字幕 ／ 原语言＋中文翻译 ／ 不要。**回复与字幕都跟随用户的语言**，不要默认中文。

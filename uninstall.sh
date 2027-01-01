@@ -39,5 +39,5 @@ if [ "$ALL" = 1 ] && [ -d "$HOME_DIR" ]; then
 else
   echo "保留：$HOME_DIR 里的设置／风格／频道档案／字体／模型，以及你的项目目录（要全清：bash uninstall.sh --all）。"
 fi
-echo "HeyGen HyperFrames 是独立插件，要移除：claude plugin uninstall core-skills@hyperframes"
+echo "HeyGen HyperFrames 是独立插件，要移除：claude plugin uninstall hyperframes@hyperframes"
 echo "Homebrew 装的 ffmpeg-full、whisper-cpp 等没动（别的程序可能也在用）。"

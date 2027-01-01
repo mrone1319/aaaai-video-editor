@@ -231,11 +231,13 @@ def hyperframes_status():
     try:
         r = subprocess.run([c, "plugin", "list"], capture_output=True, text=True, timeout=30,
                            encoding="utf-8", errors="replace")
-        if "core-skills" in (r.stdout or ""):
-            return True, "core-skills@hyperframes"
+        if "hyperframes@hyperframes" in (r.stdout or ""):
+            return True, "hyperframes@hyperframes"
+        if "core-skills@hyperframes" in (r.stdout or ""):   # 官方已改名：旧版还能用，但不再是推荐装法
+            return True, "core-skills（旧版，能用）；要换新版：再双击「Install-HyperFrames／补装HyperFrames」或重跑安装器"
     except Exception:
         pass
-    return False, "选装：执行 claude plugin marketplace add https://github.com/heygen-com/hyperframes.git ; claude plugin install core-skills@hyperframes"
+    return False, "选装：执行 claude plugin marketplace add https://github.com/heygen-com/hyperframes.git ; claude plugin install hyperframes@hyperframes"
 
 
 def doctor() -> int:

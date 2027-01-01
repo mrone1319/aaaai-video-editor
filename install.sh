@@ -64,13 +64,22 @@ hf_step() {
   ok "Claude Code：$(command -v claude)"
   command -v node >/dev/null 2>&1 || warn "没有 Node.js：HyperFrames 需要它——brew install node"
   claude plugin marketplace add https://github.com/heygen-com/hyperframes.git >/dev/null 2>&1 || true   # 用 https：没设 SSH 的电脑用简写会失败
-  if claude plugin list 2>/dev/null | grep -q "core-skills"; then ok "HyperFrames 已安装"; return 0; fi
-  if claude plugin install core-skills@hyperframes >/dev/null 2>&1 && claude plugin list 2>/dev/null | grep -q "core-skills"; then
-    ok "core-skills@hyperframes"
-  else
-    warn "HyperFrames 没装上"
-    todo "HyperFrames：在 Claude Code 里执行 claude plugin install core-skills@hyperframes（或 bash install.sh --only-hyperframes 再试）"
-  fi
+  local pl; pl="$(claude plugin list 2>/dev/null || true)"
+  case "$pl" in *hyperframes@hyperframes*) ok "HyperFrames 已安装";; *)
+    claude plugin marketplace update hyperframes >/dev/null 2>&1 || true   # 以前加过市集的电脑，清单要先更新才找得到新插件名
+    claude plugin install hyperframes@hyperframes >/dev/null 2>&1 || true
+    pl="$(claude plugin list 2>/dev/null || true)"
+    case "$pl" in *hyperframes@hyperframes*) ok "hyperframes@hyperframes";; *)
+      case "$pl" in *core-skills@hyperframes*) warn "HyperFrames 新版没装上，先沿用旧版 core-skills";; *) warn "HyperFrames 没装上";; esac
+      todo "HyperFrames：在 Claude Code 里执行 claude plugin install hyperframes@hyperframes（或 bash install.sh --only-hyperframes 再试）"
+      return 0;;
+    esac;;
+  esac
+  # 官方把 core-skills 换成 hyperframes：新版确定装好了才移除旧版，免得两份同名 skill 打架
+  case "$pl" in *core-skills@hyperframes*)
+    if claude plugin uninstall core-skills@hyperframes >/dev/null 2>&1; then ok "旧版 core-skills 已移除"
+    else warn "旧版 core-skills 没移掉"; todo "HyperFrames：执行 claude plugin uninstall core-skills@hyperframes"; fi;;
+  esac
 }
 if [ "$ONLY_HF" = 1 ]; then
   step "补装 HeyGen HyperFrames"

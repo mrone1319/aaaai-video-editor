@@ -36,4 +36,4 @@ if ($userPath -and ($userPath.Split(";") -contains $binDir)) {
 }
 if ($All -and (Test-Path $HOME_DIR)) { Recycle $HOME_DIR | Out-Null; Write-Host "✔ 设置／风格／档案／模型也已移到资源回收筒" }
 else { Write-Host "保留：$HOME_DIR 里的设置／风格／频道档案／字体／模型，以及你的项目目录（要全清：uninstall.ps1 -All）。" }
-Write-Host "winget 装的 Python、FFmpeg、Git 没动（别的程序可能也在用）；HyperFrames 要移除：claude plugin uninstall core-skills@hyperframes"
+Write-Host "winget 装的 Python、FFmpeg、Git 没动（别的程序可能也在用）；HyperFrames 要移除：claude plugin uninstall hyperframes@hyperframes"
